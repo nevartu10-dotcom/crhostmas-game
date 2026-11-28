@@ -1,4 +1,4 @@
-/* Santa's Sleigh Rush — a pseudo-3D Christmas sleigh racer (PWA). */
+/* Joulupukin rekiralli — a pseudo-3D Christmas sleigh racer (PWA). */
 (() => {
   'use strict';
 
@@ -26,7 +26,7 @@
   const fmtTime = (s) => {
     const m = Math.floor(s / 60);
     const r = s - m * 60;
-    return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1);
+    return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1).replace('.', ',');
   };
 
   // ---------- world constants ----------
@@ -381,8 +381,8 @@
       }
       g.shadowBlur = 0;
     }), 2700);
-    SPR.bannerStart = banner('GO, SANTA, GO!', 'Deliver every present to the Christmas village');
-    SPR.bannerFinish = banner('MERRY CHRISTMAS!', 'Christmas Village');
+    SPR.bannerStart = banner('AJA, PUKKI, AJA!', 'Vie jokainen lahja joulukylään');
+    SPR.bannerFinish = banner('HYVÄÄ JOULUA!', 'Joulukylä');
     return SPR;
   }
 
@@ -1133,16 +1133,16 @@
       g.addColorStop(1, 'rgba(255,0,30,' + (danger * 0.55 * pulse).toFixed(3) + ')');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      if (danger > 0.35) bigText('CAREFUL!', H * 0.3, Math.min(W, H) * 0.08, danger);
+      if (danger > 0.35) bigText('VAROVASTI!', H * 0.3, Math.min(W, H) * 0.08, danger);
     }
     if (state === 'countdown') {
       const c = Math.ceil(countdown);
       const frac = countdown - Math.floor(countdown);
       bigText(String(Math.max(1, c)), H * 0.4, Math.min(W, H) * (0.18 + frac * 0.08), 1);
     } else if (state === 'play' && stateT < 0.8) {
-      bigText('GO!', H * 0.4, Math.min(W, H) * 0.2, 1 - stateT / 0.8);
+      bigText('MENOKSI!', H * 0.4, Math.min(W, H) * 0.2, 1 - stateT / 0.8);
     } else if (state === 'crash' && stateT > 0.3) {
-      bigText('OH NO!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, (stateT - 0.3) * 3));
+      bigText('VOI EI!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, (stateT - 0.3) * 3));
     } else if (state === 'win' && stateT < 1.6) {
       bigText('HO HO HO!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, stateT * 3));
     }
@@ -1151,6 +1151,11 @@
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
     ctx.font = '900 ' + Math.round(size) + 'px Georgia, "Times New Roman", serif';
+    const tw = ctx.measureText(txt).width;
+    if (tw > W * 0.88) {
+      size *= (W * 0.88) / tw;
+      ctx.font = '900 ' + Math.round(size) + 'px Georgia, "Times New Roman", serif';
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = Math.max(4, size * 0.1);
@@ -1260,12 +1265,12 @@
   const bestTime = () => { const v = parseFloat(store.get('sleighrush.best')); return isFinite(v) ? v : null; };
   function refreshBest() {
     const b = bestTime();
-    $('best-menu').textContent = b ? '🏆 Best time: ' + fmtTime(b) : '';
+    $('best-menu').textContent = b ? '🏆 Paras aika: ' + fmtTime(b) : '';
   }
   function showOver() {
     overShown = true;
     const prog = clamp((pz - startZ) / (finishZ - startZ), 0, 1);
-    $('over-progress').textContent = 'You made it ' + Math.round(prog * 100) + '% of the way to the village.';
+    $('over-progress').textContent = 'Pääsit ' + Math.round(prog * 100) + ' % matkasta joulukylään.';
     showScreen('over');
     btnPause.classList.add('hidden');
   }
@@ -1274,8 +1279,8 @@
     const prev = bestTime();
     const isBest = !prev || raceTime < prev;
     if (isBest) store.set('sleighrush.best', raceTime.toFixed(2));
-    $('win-time').textContent = 'Time: ' + fmtTime(raceTime);
-    $('win-best').textContent = isBest ? (prev ? '🏆 New best time!' : '🏆 First delivery! Can you go faster?') : '🏆 Best time: ' + fmtTime(prev);
+    $('win-time').textContent = 'Aika: ' + fmtTime(raceTime);
+    $('win-best').textContent = isBest ? (prev ? '🏆 Uusi ennätys!' : '🏆 Ensimmäinen toimitus! Pystytkö nopeampaan?') : '🏆 Paras aika: ' + fmtTime(prev);
     showScreen('win');
     btnPause.classList.add('hidden');
   }

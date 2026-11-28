@@ -1,8 +1,8 @@
-# 🎅 Santa's Sleigh Rush
+# 🎅 Joulupukin rekiralli
 
-A Christmas mobile game, built as an installable Progressive Web App (PWA).
+A Christmas mobile game, built as an installable Progressive Web App (PWA). The game's language is Finnish.
 
-Steer Santa's sleigh, pulled by his reindeer (with Rudolph in the lead), down an icy, twisty, hilly road to the Christmas village. If the sleigh slides off the road, the presents fall out and **Christmas is cancelled!**
+Steer Santa's sleigh, pulled by his reindeer (with Rudolph in the lead), down an icy, twisty, hilly road to the Christmas village. If the sleigh slides off the road, the presents fall out and **Joulu on peruttu!** (Christmas is cancelled). Reach the village and **Joulu on pelastettu!** (Christmas is saved).
 
 ## How to play
 
