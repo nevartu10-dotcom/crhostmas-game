@@ -1252,14 +1252,15 @@
     } else if (state === 'crash' && stateT > 0.3) {
       bigText(ambush.phase === 'stand' ? 'KARHU!' : 'VOI EI!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, (stateT - 0.3) * 3));
     } else if (state === 'win' && stateT < 1.6) {
-      bigText('HO HO HO!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, stateT * 3));
+      bigText(W < H ? 'Pelastitte juuri\njoulun' : 'Pelastitte juuri joulun', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, stateT * 3));
     }
   }
   function bigText(txt, y, size, alpha) {
+    const lines = txt.split('\n');
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
     ctx.font = '900 ' + Math.round(size) + 'px Georgia, "Times New Roman", serif';
-    const tw = ctx.measureText(txt).width;
+    const tw = Math.max(...lines.map((l) => ctx.measureText(l).width));
     if (tw > W * 0.88) {
       size *= (W * 0.88) / tw;
       ctx.font = '900 ' + Math.round(size) + 'px Georgia, "Times New Roman", serif';
@@ -1268,9 +1269,12 @@
     ctx.textBaseline = 'middle';
     ctx.lineWidth = Math.max(4, size * 0.1);
     ctx.strokeStyle = '#7a0716';
-    ctx.strokeText(txt, W / 2, y);
     ctx.fillStyle = '#ffd23f';
-    ctx.fillText(txt, W / 2, y);
+    lines.forEach((l, i) => {
+      const ly = y + (i - (lines.length - 1) / 2) * size * 1.1;
+      ctx.strokeText(l, W / 2, ly);
+      ctx.fillText(l, W / 2, ly);
+    });
     ctx.restore();
   }
 
