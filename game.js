@@ -659,6 +659,15 @@
     { n: 2240, type: 'bearSide', side: -1 },
   ];
   let events = [], flyers = [], splats = [];
+  // The ambush: near the goal a bear charges out and shoves the sleigh off the road.
+  // Always on the first run that gets that far, then on about half of the runs.
+  const AMBUSH_KEY = 'sleighrush.ambushSeen';
+  const ambush = { planned: false, phase: 'wait', z: 0, x: 0, side: 1, tt: 0 };
+  function planAmbush() {
+    const force = params.get('ambush');
+    ambush.planned = force !== null ? force === '1' : !store.get(AMBUSH_KEY) || Math.random() < 0.5;
+    ambush.phase = 'wait'; ambush.tt = 0;
+  }
   function resetEvents() {
     events = EVENTS_DEF.map((e) => ({ ...e, phase: 'wait', x: 0, tt: 0 }));
     flyers = []; splats = [];
@@ -691,6 +700,7 @@
   }
 
   function resetRun() {
+    ambush.phase = 'wait';
     resetEvents();
     pz = startZ; speed = 0; playerX = 0; vx = 0; lean = 0; raceTime = 0;
     presentsOn = true; particles = []; fireworks = []; overShown = false; winShown = false;
@@ -720,6 +730,7 @@
       speed += (accel - slope * GRAV - (speed - cruise) * DRAG) * dt;
       speed = clamp(speed, stateT < 1.5 ? 0 : MIN_SPEED, MAX_SPEED);
       input = AUTOPILOT ? autoSteer() : steerInput();
+      if (ambush.phase === 'push') { input = 0; steerInput(); }
     } else if (state === 'crash') {
       speed = Math.max(0, speed - 55 * dt);
       if (!overShown && stateT > 1.9) showOver();
@@ -766,6 +777,7 @@
 
     updateParticles(dt, seg);
     updateEvents(dt);
+    updateAmbush(dt);
   }
 
   function setState(s) { state = s; stateT = 0; }
@@ -1238,7 +1250,7 @@
     } else if (state === 'play' && stateT < 0.8) {
       bigText('MENOKSI!', H * 0.4, Math.min(W, H) * 0.2, 1 - stateT / 0.8);
     } else if (state === 'crash' && stateT > 0.3) {
-      bigText('VOI EI!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, (stateT - 0.3) * 3));
+      bigText(ambush.phase === 'stand' ? 'KARHU!' : 'VOI EI!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, (stateT - 0.3) * 3));
     } else if (state === 'win' && stateT < 1.6) {
       bigText('HO HO HO!', H * 0.32, Math.min(W, H) * 0.12, Math.min(1, stateT * 3));
     }
@@ -1260,6 +1272,35 @@
     ctx.fillStyle = '#ffd23f';
     ctx.fillText(txt, W / 2, y);
     ctx.restore();
+  }
+
+  function updateAmbush(dt) {
+    const a = ambush;
+    const ambushZ = (villageStart - 22) * SEG_LEN;
+    if (a.phase === 'wait') {
+      if (state !== 'play' || !a.planned || pz < ambushZ - 55 * SEG_LEN) return;
+      a.phase = 'run'; a.tt = 0;
+      a.side = Math.random() < 0.5 ? -1 : 1;
+      a.x = a.side * 4.5; a.z = ambushZ;
+      store.set(AMBUSH_KEY, '1');
+      Snd.growl();
+      return;
+    }
+    a.tt += dt;
+    if (a.phase === 'run') {
+      const target = playerX + a.side * 0.42;
+      const timeLeft = Math.max(0.03, (a.z - pz) / Math.max(1, speed * SEG_LEN));
+      a.x += (target - a.x) * Math.min(1, dt / timeLeft);
+      if (pz >= a.z - SEG_LEN * 0.5) {
+        a.phase = 'push'; a.tt = 0;
+        vx = -a.side * 3.6;
+        shake = 1;
+        Snd.growl(); Snd.splat();
+      }
+    } else if (a.phase === 'push') {
+      if (state === 'play') { a.z = pz + SEG_LEN * 0.4; a.x = playerX + a.side * 0.42; }
+      else a.phase = 'stand';
+    }
   }
 
   function updateEvents(dt) {
@@ -1537,6 +1578,22 @@
       });
     }
     addActor(pSeg.index, drawPlayer);
+    if (ambush.phase !== 'wait') {
+      const s = findSegment(ambush.z);
+      if (s.index >= base.index && s.index < base.index + count) {
+        addActor(s.index, () => {
+          if (s.p1.camera.z <= SEG_LEN * 0.3) return;
+          const pc = (ambush.z % SEG_LEN) / SEG_LEN;
+          const sc = lerp(s.p1.screen.scale, s.p2.screen.scale, pc);
+          const bx = lerp(s.p1.screen.x, s.p2.screen.x, pc) + sc * ambush.x * ROAD_W * S;
+          const by = lerp(s.p1.screen.y, s.p2.screen.y, pc);
+          const clipped = s.clip < by;
+          if (clipped) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
+          drawBear(bx, by, (sc * BEAR_H * 0.85 * S) / 100, ambush.phase === 'run' ? 'run' : 'rear', -ambush.side, ambush.tt + 0.3);
+          if (clipped) ctx.restore();
+        });
+      }
+    }
     for (const e of events) {
       if (e.phase !== 'run' && e.phase !== 'rear') continue;
       if (e.n < base.index || e.n >= base.index + count) continue;
@@ -1605,7 +1662,13 @@
   function showOver() {
     overShown = true;
     const prog = clamp((pz - startZ) / (finishZ - startZ), 0, 1);
-    $('over-progress').textContent = 'Pääsit ' + Math.round(prog * 100) + ' % matkasta joulukylään.';
+    const byBear = ambush.phase === 'stand' || ambush.phase === 'push';
+    $('over-reason').textContent = byBear
+      ? 'Karhu ryntäsi metsästä ja tönäisi reen tieltä! Lahjat lensivät hankeen.'
+      : 'Reki liukui jäiseltä tieltä ja lahjat lensivät hankeen.';
+    $('over-progress').textContent = byBear
+      ? 'Niin lähellä! Joulukylä oli jo näkyvissä.'
+      : 'Pääsit ' + Math.round(prog * 100) + ' % matkasta joulukylään.';
     showScreen('over');
     btnPause.classList.add('hidden');
   }
@@ -1622,6 +1685,7 @@
   function startRun() {
     Snd.init();
     resetRun();
+    planAmbush();
     setState('countdown');
     countdown = 3;
     lastCount = 0;
@@ -1942,7 +2006,7 @@
     get state() { return state; }, get raceTime() { return raceTime; }, get playerX() { return playerX; },
     get speed() { return speed; }, get maxAbsX() { return maxAbsX; }, get maxSpeed() { return maxSpeed; },
     get progress() { return (pz - startZ) / (finishZ - startZ); },
-    get seg() { return Math.floor(pz / SEG_LEN); }, get events() { return events; },
+    get seg() { return Math.floor(pz / SEG_LEN); }, get events() { return events; }, get ambush() { return ambush; },
     segments: () => segments.length, finishIndex: () => finishIndex,
   };
 })();

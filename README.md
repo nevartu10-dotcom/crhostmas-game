@@ -10,6 +10,7 @@ Steer Santa's sleigh, pulled by his reindeer (with Rudolph in the lead), down an
 - The speed is automatic: uphills slow you down and downhills speed you up.
 - The road is ice, so the sleigh keeps sliding after you let go. Steer early, especially in curves.
 - Red ⟫ signs warn about sharp curves.
+- Beware: just before the village a bear may charge out of the forest and shove the sleigh off the road. It always happens the first time you get that far, and on about half of the runs after that.
 - A run takes about one minute. Your best time is saved on the device.
 
 ## Features
