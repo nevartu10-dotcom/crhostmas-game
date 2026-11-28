@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1638">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sleigh Rush">
+  <meta name="description" content="Steer Santa's sleigh down an icy, twisty road and save Christmas!">
+  <title>Santa's Sleigh Rush</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div id="time" class="pill">0:00.0</div>
+      <div id="progress" aria-label="Progress">
+        <div id="progress-fill"></div>
+        <div id="progress-goal">🏠</div>
+        <div id="progress-santa">🛷</div>
+      </div>
+      <div id="speed" class="pill">0 km/h</div>
+    </div>
+  </div>
+
+  <div id="buttons">
+    <button id="btn-sound" aria-label="Sound on/off">🔊</button>
+    <button id="btn-pause" aria-label="Pause" class="hidden">⏸</button>
+  </div>
+
+  <div id="touch-hint" class="hidden">
+    <div id="hint-left" class="arrow">◀</div>
+    <div id="hint-right" class="arrow">▶</div>
+  </div>
+
+  <section id="menu" class="screen">
+    <div class="card">
+      <div class="snowcap"></div>
+      <h1>Santa's<br><span>Sleigh Rush</span></h1>
+      <p class="lead">The road to the Christmas village is icy, twisty and full of hills.
+        Keep the sleigh on the road. If it slides off, the presents fall out and Christmas is cancelled!</p>
+      <ul class="how">
+        <li><b>Hold left</b> or <b>right</b> side of the screen to steer</li>
+        <li>Uphills slow you down, downhills speed you up</li>
+        <li>It's ice: the sleigh keeps sliding, so steer early</li>
+      </ul>
+      <button id="btn-start" class="big">Start the ride</button>
+      <p id="best-menu" class="best"></p>
+    </div>
+  </section>
+
+  <section id="over" class="screen hidden">
+    <div class="card">
+      <div class="big-emoji">🎁💥</div>
+      <h2>Oh no!</h2>
+      <p>The sleigh slid off the icy road and the presents tumbled into the snow.</p>
+      <p class="verdict">Christmas is cancelled!</p>
+      <p id="over-progress" class="best"></p>
+      <button id="btn-retry" class="big">Try again</button>
+      <button id="btn-menu-1" class="link">Back to menu</button>
+    </div>
+  </section>
+
+  <section id="win" class="screen hidden">
+    <div class="card">
+      <div class="big-emoji">🎄🎅🎁</div>
+      <h2>Christmas is saved!</h2>
+      <p>Every present made it to the Christmas village.</p>
+      <p id="win-time" class="verdict gold"></p>
+      <p id="win-best" class="best"></p>
+      <button id="btn-again" class="big">Ride again</button>
+      <button id="btn-menu-2" class="link">Back to menu</button>
+    </div>
+  </section>
+
+  <section id="paused" class="screen hidden">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="btn-resume" class="big">Resume</button>
+      <button id="btn-quit" class="link">Quit to menu</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
