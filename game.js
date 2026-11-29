@@ -509,6 +509,15 @@
     addRoad(30, 30, 30, -C.H, 0);
     addRoad(60, 80, 60, C.E, HL.H);
     addRoad(50, 80, 80, -C.M, -HL.H);
+    // extension (~20 s): climb, bumps, sharp flat curves, then two more downhill curves
+    straight(30);
+    addRoad(40, 60, 40, C.M, HL.L);
+    for (let i = 0; i < 3; i++) addRoad(15, 15, 15, 0, i % 2 ? -6 : 7);
+    addRoad(30, 40, 30, -C.H, 0);
+    addRoad(30, 40, 30, C.H, 0);
+    addRoad(60, 60, 60, 0, HL.M);
+    addRoad(40, 60, 60, C.M, -HL.M);
+    addRoad(40, 40, 40, -C.M, -HL.L);
     addRoad(30, 40, 30, C.E, 0);
     villageStart = segments.length;
     straight(110);
@@ -552,7 +561,7 @@
     }
     put(START_INDEX, SPR.bannerStart, 0);
     put(62, SPR.korvatunturi, 1.35);
-    put(600, SPR.km3, 1.35); put(1250, SPR.km2, 1.35); put(1900, SPR.km1, 1.35);
+    for (const [k, spr] of [[0.25, SPR.km3], [0.5, SPR.km2], [0.75, SPR.km1]]) put(Math.round(START_INDEX + (finishIndex - START_INDEX) * k), spr, 1.35);
     put(villageStart - 14, SPR.townSign, 1.35); put(villageStart - 14, SPR.townSign, -1.35);
     for (const e of EVENTS_DEF) if (e.type.startsWith('bear')) { put(e.n - 50, SPR.bearWarn, 1.3); put(e.n - 50, SPR.bearWarn, -1.3); }
     for (const n of [150, 980, 1420, 2060]) put(n, SPR.deerWarn, n % 20 ? -1.3 : 1.3);
