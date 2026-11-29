@@ -1,8 +1,8 @@
 {
-  "name": "Joulupukin rekiralli",
-  "short_name": "Rekiralli",
-  "description": "Ohjaa joulupukin rekeä jäisellä ja mutkaisella tiellä ja pelasta joulu!",
-  "lang": "fi",
+  "name": "Santa's Sleigh Rush",
+  "short_name": "Sleigh Rush",
+  "description": "Steer Santa's sleigh down an icy, twisty road and save Christmas!",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -7,9 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Rekiralli">
-  <meta name="description" content="Ohjaa joulupukin rekeä jäisellä ja mutkaisella tiellä ja pelasta joulu!">
-  <title>Joulupukin rekiralli</title>
+  <meta name="apple-mobile-web-app-title" content="Sleigh Rush">
+  <meta name="description" content="Steer Santa's sleigh down an icy, twisty road and save Christmas!">
+  <title>Santa's Sleigh Rush</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -21,7 +21,7 @@
   <div id="hud" class="hidden">
     <div class="hud-row">
       <div id="time" class="pill">0:00.0</div>
-      <div id="progress" aria-label="Matkan edistyminen">
+      <div id="progress" aria-label="Progress">
         <div id="progress-fill"></div>
         <div id="progress-goal">🏠</div>
         <div id="progress-santa">🛷</div>
@@ -31,8 +31,8 @@
   </div>
 
   <div id="buttons">
-    <button id="btn-sound" aria-label="Ääni päälle/pois">🔊</button>
-    <button id="btn-pause" aria-label="Tauko" class="hidden">⏸</button>
+    <button id="btn-sound" aria-label="Sound on/off">🔊</button>
+    <button id="btn-pause" aria-label="Pause" class="hidden">⏸</button>
   </div>
 
   <button id="btn-boost" class="hidden" aria-label="Turbo"><span class="b-ico">⚡</span><span class="b-txt">TURBO</span></button>
@@ -45,16 +45,16 @@
   <section id="menu" class="screen">
     <div class="card">
       <div class="snowcap"></div>
-      <h1>Joulupukin<br><span>rekiralli</span></h1>
-      <p class="lead">Tie joulukylään on jäinen, mutkainen ja mäkinen.
-        Pidä reki tiellä. Jos reki liukuu tieltä, lahjat putoavat kyydistä ja joulu on peruttu!</p>
+      <h1>Santa's<br><span>Sleigh Rush</span></h1>
+      <p class="lead">The road to the Christmas village is icy, twisty and full of hills.
+        Keep the sleigh on the road. If it slides off, the presents fall out and Christmas is cancelled!</p>
       <ul class="how">
-        <li>Ohjaa pitämällä sormea näytön <b>vasemmalla</b> tai <b>oikealla</b> puolella</li>
-        <li>Ylämäet hidastavat, alamäet kiihdyttävät</li>
-        <li>Tie on jäässä: reki jatkaa liukumista, joten ohjaa ajoissa</li>
-        <li><b>TURBO</b>-nappi antaa 5 sekunnin lisävauhdin, mutta jyrkässä alamäkimutkassa reki karkaa tieltä!</li>
+        <li><b>Hold left</b> or <b>right</b> side of the screen to steer</li>
+        <li>Uphills slow you down, downhills speed you up</li>
+        <li>It's ice: the sleigh keeps sliding, so steer early</li>
+        <li><b>TURBO</b> gives 5 seconds of extra speed, but in a steep downhill curve the sleigh flies off the road!</li>
       </ul>
-      <button id="btn-start" class="big">Aloita ajo</button>
+      <button id="btn-start" class="big">Start the ride</button>
       <p id="best-menu" class="best"></p>
     </div>
   </section>
@@ -62,32 +62,32 @@
   <section id="over" class="screen hidden">
     <div class="card">
       <div class="big-emoji">🎁💥</div>
-      <h2>Voi ei!</h2>
-      <p id="over-reason">Reki liukui jäiseltä tieltä ja lahjat lensivät hankeen.</p>
-      <p class="verdict">Joulu on peruttu!</p>
+      <h2>Oh no!</h2>
+      <p id="over-reason">The sleigh slid off the icy road and the presents tumbled into the snow.</p>
+      <p class="verdict">Christmas is cancelled!</p>
       <p id="over-progress" class="best"></p>
-      <button id="btn-retry" class="big">Yritä uudelleen</button>
-      <button id="btn-menu-1" class="link">Takaisin valikkoon</button>
+      <button id="btn-retry" class="big">Try again</button>
+      <button id="btn-menu-1" class="link">Back to menu</button>
     </div>
   </section>
 
   <section id="win" class="screen hidden">
     <div class="card">
       <div class="big-emoji">🎄🎅🎁</div>
-      <h2>Joulu on pelastettu!</h2>
-      <p>Jokainen lahja pääsi perille joulukylään.</p>
+      <h2>Christmas is saved!</h2>
+      <p>Every present made it to the Christmas village.</p>
       <p id="win-time" class="verdict gold"></p>
       <p id="win-best" class="best"></p>
-      <button id="btn-again" class="big">Aja uudelleen</button>
-      <button id="btn-menu-2" class="link">Takaisin valikkoon</button>
+      <button id="btn-again" class="big">Ride again</button>
+      <button id="btn-menu-2" class="link">Back to menu</button>
     </div>
   </section>
 
   <section id="paused" class="screen hidden">
     <div class="card">
-      <h2>Tauko</h2>
-      <button id="btn-resume" class="big">Jatka</button>
-      <button id="btn-quit" class="link">Lopeta ja palaa valikkoon</button>
+      <h2>Paused</h2>
+      <button id="btn-resume" class="big">Resume</button>
+      <button id="btn-quit" class="link">Quit to menu</button>
     </div>
   </section>
 
