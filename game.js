@@ -43,6 +43,9 @@
   const GRAV = 42, DRAG = 0.65;
   const STEER = 3.0, GRIP = 1.6, CENT = 0.28, EDGE = 0.98;
   const MIN_SPEED = 20, MAX_SPEED = 80;
+  // turbo: tap any time for 5 s of extra speed; on steep downhill curves it breaks the grip
+  const BOOST_DUR = 5, BOOST_ADD = 16, BOOST_MAX = 96;
+  const SLIP_SLOPE = -0.1, SLIP_CURVE = 2.5;
 
   const COL = {
     fog: [62, 84, 142],
@@ -673,6 +676,7 @@
     flyers = []; splats = [];
   }
   let spawnPending = false, dScreenX = 0, maxAbsX = 0, maxSpeed = 0;
+  let boostT = 0, slipping = false, crashCause = 'edge';
   const keys = { left: false, right: false };
   const pointers = new Map();
   const DEER = [
@@ -705,6 +709,7 @@
     pz = startZ; speed = 0; playerX = 0; vx = 0; lean = 0; raceTime = 0;
     presentsOn = true; particles = []; fireworks = []; overShown = false; winShown = false;
     danger = 0; shake = 0; maxAbsX = 0; maxSpeed = 0;
+    boostT = 0; slipping = false; crashCause = 'edge';
   }
 
   // ---------- update ----------
@@ -725,11 +730,21 @@
       raceTime += dt;
       const slope = (seg.p2.world.y - seg.p1.world.y) / SEG_LEN;
       const prog = clamp((pz - startZ) / (finishZ - startZ), 0, 1);
-      const cruise = 40 + prog * 10;
-      const accel = stateT < 1.5 ? 30 : 0; // initial push-off
+      const boosting = boostT > 0;
+      if (boosting) boostT = Math.max(0, boostT - dt);
+      const cruise = 40 + prog * 10 + (boosting ? BOOST_ADD : 0);
+      let accel = stateT < 1.5 ? 30 : 0; // initial push-off
+      if (boosting && speed < cruise) accel += 28;
       speed += (accel - slope * GRAV - (speed - cruise) * DRAG) * dt;
-      speed = clamp(speed, stateT < 1.5 ? 0 : MIN_SPEED, MAX_SPEED);
+      speed = clamp(speed, stateT < 1.5 ? 0 : MIN_SPEED, boosting ? BOOST_MAX : MAX_SPEED);
       input = AUTOPILOT ? autoSteer() : steerInput();
+      // turbo on a steep downhill curve: the runners lose their grip on the ice
+      if (!slipping && boosting && slope < SLIP_SLOPE && Math.abs(seg.curve) > SLIP_CURVE) {
+        slipping = true;
+        Snd.skid();
+        shake = Math.max(shake, 0.6);
+      }
+      if (slipping) input *= 0.2;
       if (ambush.phase === 'push') { input = 0; steerInput(); }
     } else if (state === 'crash') {
       speed = Math.max(0, speed - 55 * dt);
@@ -746,7 +761,7 @@
 
     // icy lateral physics
     const sp = speed / 50;
-    const drift = seg.curve * CENT * sp * sp;
+    const drift = seg.curve * CENT * sp * sp * (slipping ? 3 : 1);
     vx += input * STEER * dt;
     vx -= vx * (state === 'crash' ? 3.5 : GRIP) * dt;
     const oldX = playerX;
@@ -782,7 +797,14 @@
 
   function setState(s) { state = s; stateT = 0; }
 
+  function tryBoost() {
+    if (state !== 'play') return;
+    boostT = BOOST_DUR;
+    Snd.boost();
+  }
   function crash() {
+    crashCause = ambush.phase === 'push' ? 'bear' : slipping ? 'slip' : 'edge';
+    boostT = 0;
     setState('crash');
     crashSide = playerX > 0 ? 1 : -1;
     vx = crashSide * Math.max(1.2, Math.abs(vx));
@@ -1234,6 +1256,32 @@
   }
 
   function drawOverlayFx() {
+    if (boostT > 0 && state === 'play') {
+      // speed streaks
+      const n = 26, cx = W / 2, cy = horizonY;
+      const fade = Math.min(1, boostT / 0.6);
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.sin(i * 7.3) * 0.2;
+        const ph = (t * 2.6 + i * 0.37) % 1;
+        const r0 = Math.max(W, H) * (0.3 + ph * 0.55);
+        const r1 = r0 + Math.max(W, H) * (0.08 + ph * 0.12);
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * ph * fade).toFixed(3) + ')';
+        ctx.lineWidth = 1.5 + ph * 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 0.8);
+        ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.8);
+        ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.8);
+      g.addColorStop(0, 'rgba(255,200,60,0)');
+      g.addColorStop(1, 'rgba(255,200,60,' + (0.22 * fade).toFixed(3) + ')');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    if (slipping && state === 'play') bigText('LIUKUU!', H * 0.3, Math.min(W, H) * 0.12, 1);
     if (danger > 0) {
       const pulse = 0.6 + 0.4 * Math.sin(t * 14);
       const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
@@ -1658,6 +1706,18 @@
     progFill.style.width = (prog * 100).toFixed(1) + '%';
     progSanta.style.left = (prog * 100).toFixed(1) + '%';
   }
+  const btnBoost = $('btn-boost');
+  let lastBoostUi = '';
+  function updateBoostUi() {
+    const show = state === 'play' || state === 'countdown';
+    const p = boostT > 0 ? boostT / BOOST_DUR : 1;
+    const key = show + '|' + (boostT > 0) + '|' + p.toFixed(2);
+    if (key === lastBoostUi) return;
+    lastBoostUi = key;
+    btnBoost.classList.toggle('hidden', !show);
+    btnBoost.classList.toggle('active', boostT > 0);
+    btnBoost.style.setProperty('--p', p.toFixed(3));
+  }
   const bestTime = () => { const v = parseFloat(store.get('sleighrush.best')); return isFinite(v) ? v : null; };
   function refreshBest() {
     const b = bestTime();
@@ -1666,10 +1726,12 @@
   function showOver() {
     overShown = true;
     const prog = clamp((pz - startZ) / (finishZ - startZ), 0, 1);
-    const byBear = ambush.phase === 'stand' || ambush.phase === 'push';
+    const byBear = crashCause === 'bear';
     $('over-reason').textContent = byBear
       ? 'Karhu ryntäsi metsästä ja tönäisi reen tieltä! Lahjat lensivät hankeen.'
-      : 'Reki liukui jäiseltä tieltä ja lahjat lensivät hankeen.';
+      : crashCause === 'slip'
+        ? 'Turbo päällä jyrkässä alamäkimutkassa – jalakset menettivät pitonsa ja reki lensi tieltä!'
+        : 'Reki liukui jäiseltä tieltä ja lahjat lensivät hankeen.';
     $('over-progress').textContent = byBear
       ? 'Niin lähellä! Joulukylä oli jo näkyvissä.'
       : 'Pääsit ' + Math.round(prog * 100) + ' % matkasta joulukylään.';
@@ -1754,11 +1816,15 @@
   canvas.addEventListener('pointercancel', endPtr);
   canvas.addEventListener('lostpointercapture', endPtr);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  $('btn-boost').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tryBoost(); });
+  $('btn-boost').addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
     else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+    else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Shift') tryBoost();
     else if (e.key === ' ' || e.key === 'Enter') {
-      if (state === 'menu' || (state === 'crash' && overShown) || (state === 'win' && winShown)) startRun();
+      if (state === 'play') tryBoost();
+      else if (state === 'menu' || (state === 'crash' && overShown) || (state === 'win' && winShown)) startRun();
     } else if (e.key === 'Escape' || e.key === 'p') { if (state === 'paused') resume(); else pause(); }
   });
   window.addEventListener('keyup', (e) => {
@@ -1857,6 +1923,27 @@
         this.nextTime += BEAT / 2;
         this.eighth++;
       }
+    },
+    boost() {
+      if (!this.ctx) return;
+      const T = this.ctx.currentTime;
+      this.whoosh(0.5);
+      const o = this.tone(220, T, 0.6, 'sawtooth', 0.1, this.sfx, 0.02);
+      o.frequency.setValueAtTime(220, T);
+      o.frequency.exponentialRampToValueAtTime(880, T + 0.45);
+      for (let i = 0; i < 4; i++) this.bell(T + 0.05 + i * 0.07, 0.05);
+    },
+    skid() {
+      if (!this.ctx) return;
+      const c = this.ctx, T = c.currentTime;
+      const n = this.noiseSrc(T, 1.2);
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+      bp.frequency.setValueAtTime(2200, T); bp.frequency.exponentialRampToValueAtTime(900, T + 1.1);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, T);
+      g.gain.linearRampToValueAtTime(0.55, T + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, T + 1.15);
+      n.connect(bp); bp.connect(g); g.connect(this.sfx);
     },
     beep(f, dur) { if (!this.ctx) return; this.tone(f, this.ctx.currentTime, dur, 'square', 0.12); },
     pop() {
@@ -1989,6 +2076,7 @@
     }
     render();
     updateHud();
+    updateBoostUi();
     requestAnimationFrame(frame);
   }
 
@@ -2010,7 +2098,8 @@
     get state() { return state; }, get raceTime() { return raceTime; }, get playerX() { return playerX; },
     get speed() { return speed; }, get maxAbsX() { return maxAbsX; }, get maxSpeed() { return maxSpeed; },
     get progress() { return (pz - startZ) / (finishZ - startZ); },
-    get seg() { return Math.floor(pz / SEG_LEN); }, get events() { return events; }, get ambush() { return ambush; },
+    get seg() { return Math.floor(pz / SEG_LEN); }, get events() { return events; }, get ambush() { return ambush; }, boost: () => tryBoost(),
+    slipZones: () => { const z = []; let cur = null; for (const sg of segments) { const sl = (sg.p2.world.y - sg.p1.world.y) / SEG_LEN; const on = sl < SLIP_SLOPE && Math.abs(sg.curve) > SLIP_CURVE; if (on && !cur) { cur = [sg.index, sg.index]; z.push(cur); } else if (on) cur[1] = sg.index; else cur = null; } return z; }, get boostT() { return boostT; }, get slipping() { return slipping; }, get cause() { return crashCause; },
     segments: () => segments.length, finishIndex: () => finishIndex,
   };
 })();
