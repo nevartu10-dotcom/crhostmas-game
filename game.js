@@ -1839,6 +1839,24 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
+  // ---------- Android app (Capacitor) integration ----------
+  // Hardware back button: pause during a race, resume from pause, back to menu from
+  // end screens, and leave the app from the menu. Does nothing in a normal browser.
+  (function nativeApp() {
+    const C = window.Capacitor;
+    if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+    let App = null;
+    try { App = (C.Plugins && C.Plugins.App) || (C.registerPlugin ? C.registerPlugin('App') : null); } catch (e) { App = null; }
+    if (!App || !App.addListener) return;
+    App.addListener('backButton', () => {
+      if (state === 'play' || state === 'countdown') pause();
+      else if (state === 'paused') resume();
+      else if (state === 'crash' || state === 'win') { if (overShown || winShown) toMenu(); }
+      else if (state === 'menu') { if (App.exitApp) App.exitApp(); }
+    });
+    App.addListener('pause', () => pause());
+  })();
+
   // ---------- input ----------
   const sideOf = (e) => (e.clientX < W / 2 ? -1 : 1);
   canvas.addEventListener('pointerdown', (e) => {

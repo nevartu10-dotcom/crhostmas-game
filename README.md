@@ -42,8 +42,8 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-## Publishing (GitHub Pages)
+## Android app
 
-Go to **Settings → Pages**, set the source to **Deploy from a branch**, then pick `main` and `/ (root)`. The game will then be at `https://<user>.github.io/crhostmas-game/`. Open that address on your phone and choose **Add to Home Screen** to install it.
+The Android app is built from the separate repo `christmas-sleigh-rally-android` (Capacitor). After changing the game here, run `npm run update-game` there to copy the new version in.
 
-When you change the game files, bump `CACHE` in `sw.js` (for example to `sleigh-rush-v2`) so installed copies pick up the update.
+The game also supports the Android back button when it runs inside the app.
