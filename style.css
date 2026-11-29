@@ -243,3 +243,13 @@ button.link {
   animation: none;
 }
 @keyframes boostPulse { 0%, 100% { box-shadow: 0 4px 0 #a8761a, 0 6px 18px rgba(0,0,0,.45); } 50% { box-shadow: 0 4px 0 #a8761a, 0 0 18px 4px rgba(255,210,63,.6); } }
+
+/* Landscape: keep the turbo button off the sleigh (bottom centre) — put it bottom right, left of the steering arrow */
+@media (orientation: landscape) {
+  #btn-boost {
+    left: auto;
+    right: calc(env(safe-area-inset-right) + 96px);
+    transform: none;
+  }
+  #btn-boost:active { transform: translateY(3px); }
+}
