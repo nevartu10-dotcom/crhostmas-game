@@ -48,12 +48,15 @@
       <h1>Santa's<br><span>Sleigh Rush</span></h1>
       <p class="lead">The road to the Christmas village is icy, twisty and full of hills.
         Keep the sleigh on the road. If it slides off, the presents fall out and Christmas is cancelled!</p>
+      <label class="name-label" for="player-name">What's your name, Santa?</label>
+      <input id="player-name" type="text" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Your name" enterkeyhint="go">
       <ul class="how">
         <li><b>Hold left</b> or <b>right</b> side of the screen to steer</li>
         <li>Uphills slow you down, downhills speed you up</li>
         <li>It's ice: the sleigh keeps sliding, so steer early</li>
         <li><b>TURBO</b> gives 5 seconds of extra speed, but in a steep downhill curve the sleigh flies off the road!</li>
       </ul>
+      <p class="challenge">⭐ The best Santas finish the race in under <b>66 seconds</b>!</p>
       <button id="btn-start" class="big">Start the ride</button>
       <p id="best-menu" class="best"></p>
     </div>
@@ -73,11 +76,32 @@
 
   <section id="win" class="screen hidden">
     <div class="card">
-      <div class="big-emoji">🎄🎅🎁</div>
+      <div id="win-emoji" class="big-emoji">🎄🎅🎁</div>
+      <div id="medal" class="medal hidden" aria-hidden="true">
+        <svg viewBox="0 0 120 150" width="110" height="138">
+          <defs>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#c8891a"/>
+            </linearGradient>
+          </defs>
+          <path d="M28 0h26l14 52H42z" fill="#d6102b"/>
+          <path d="M38 0h6l14 52h-6z" fill="#fff"/>
+          <path d="M66 0h26L78 52H52z" fill="#1f8a4c"/>
+          <path d="M76 0h6L68 52h-6z" fill="#fff"/>
+          <circle cx="60" cy="96" r="44" fill="url(#gold)" stroke="#a8761a" stroke-width="4"/>
+          <circle cx="60" cy="96" r="35" fill="none" stroke="#fff8d0" stroke-width="2" stroke-dasharray="4 5"/>
+          <path d="M60 68l16 24h-8l12 16H48l12-16h-8z" fill="#1f8a4c"/>
+          <rect x="56" y="108" width="8" height="8" fill="#6b3b1b"/>
+          <path d="M60 60l3.5 7 7.5 1-5.5 5 1.5 7.5L60 77l-7 3.5 1.5-7.5-5.5-5 7.5-1z" fill="#fff" stroke="#c8891a" stroke-width="1"/>
+          <circle cx="54" cy="88" r="2.2" fill="#d6102b"/><circle cx="66" cy="96" r="2.2" fill="#ffd23f"/><circle cx="56" cy="102" r="2.2" fill="#3fa9f5"/>
+        </svg>
+      </div>
       <h2>Christmas is saved!</h2>
-      <p>Every present made it to the Christmas village.</p>
+      <p id="win-msg">Every present made it to the Christmas village.</p>
       <p id="win-time" class="verdict gold"></p>
+      <p id="win-hero" class="hero hidden"></p>
       <p id="win-best" class="best"></p>
+      <p id="win-challenge" class="best">⭐ The best Santas finish in under 66 seconds.</p>
       <button id="btn-again" class="big">Ride again</button>
       <button id="btn-menu-2" class="link">Back to menu</button>
     </div>

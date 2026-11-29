@@ -1747,17 +1747,44 @@
     showScreen('over');
     btnPause.classList.add('hidden');
   }
+  const HERO_TIME = 66;
+  const playerName = () => (store.get('sleighrush.name') || '').trim();
   function showWin() {
     winShown = true;
+    const name = playerName();
+    // judge by the time as shown (one decimal), so 1:06.0 counts
+    const hero = Math.round(raceTime * 10) / 10 <= HERO_TIME;
+    $('medal').classList.toggle('hidden', !hero);
+    $('win-emoji').classList.toggle('hidden', hero);
+    $('win-msg').textContent = name
+      ? 'Well done, ' + name + '! Every present made it to the Christmas village.'
+      : 'Every present made it to the Christmas village.';
+    const heroEl = $('win-hero');
+    heroEl.classList.toggle('hidden', !hero);
+    heroEl.textContent = '';
+    if (hero) {
+      heroEl.append((name ? name + ', you are' : 'You are') + ' a ');
+      const b1 = document.createElement('b'); b1.textContent = 'true Santa Claus'; heroEl.append(b1);
+      heroEl.append(' and a ');
+      const b2 = document.createElement('b'); b2.textContent = 'true saviour of Christmas'; heroEl.append(b2);
+      heroEl.append('! 🎅');
+    }
     const prev = bestTime();
     const isBest = !prev || raceTime < prev;
     if (isBest) store.set('sleighrush.best', raceTime.toFixed(2));
     $('win-time').textContent = 'Time: ' + fmtTime(raceTime);
-    $('win-best').textContent = isBest ? (prev ? '🏆 New best time!' : '🏆 First delivery! Can you go faster?') : '🏆 Best time: ' + fmtTime(prev);
+    $('win-best').textContent = isBest ? (prev ? '🏆 New best time!' : '🏆 First delivery!') : '🏆 Best time: ' + fmtTime(prev);
+    $('win-challenge').classList.toggle('hidden', hero);
     showScreen('win');
     btnPause.classList.add('hidden');
   }
   function startRun() {
+    const nameInput = $('player-name');
+    if (document.activeElement === nameInput) nameInput.blur();
+    if (!screens.menu.classList.contains('hidden')) {
+      const n = nameInput.value.trim().slice(0, 16);
+      store.set('sleighrush.name', n);
+    }
     Snd.init();
     resetRun();
     planAmbush();
@@ -1828,6 +1855,10 @@
   $('btn-boost').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tryBoost(); });
   $('btn-boost').addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.id === 'player-name') {
+      if (e.key === 'Enter') { e.preventDefault(); startRun(); }
+      return;
+    }
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
     else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
     else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Shift') tryBoost();
@@ -2098,6 +2129,7 @@
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
   refreshBest();
+  $('player-name').value = playerName();
   showScreen('menu');
   if (AUTOPILOT && params.has('autostart')) startRun();
   requestAnimationFrame(frame);

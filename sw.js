@@ -1,5 +1,5 @@
 // Service worker: offline-first cache for Santa's Sleigh Rush.
-const CACHE = 'sleigh-rush-v8';
+const CACHE = 'sleigh-rush-v9';
 const ASSETS = [
   './',
   './index.html',
