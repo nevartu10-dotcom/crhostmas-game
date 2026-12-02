@@ -1730,7 +1730,8 @@
   const bestTime = () => { const v = parseFloat(store.get('sleighrush.best')); return isFinite(v) ? v : null; };
   function refreshBest() {
     const b = bestTime();
-    $('best-menu').textContent = b ? '🏆 Best time: ' + fmtTime(b) : '';
+    const bt = b ? tierFor(b) : null;
+    $('best-menu').textContent = b ? '🏆 Your best: ' + fmtTime(b) + (bt ? ' · Tier ' + bt.n + ' ' + bt.title : '') : '';
   }
   function showOver() {
     overShown = true;
@@ -1747,34 +1748,101 @@
     showScreen('over');
     btnPause.classList.add('hidden');
   }
-  const HERO_TIME = 66;
+  // ---------- award tiers ----------
+  // A tier is reached when the time as shown (one decimal) is at or under its limit.
+  const TIERS = [
+    { n: 1, limit: 63, medal: 'Diamond', icon: '💎', title: 'Legendary Santa Claus',
+      line: 'a Legendary Santa Claus, the greatest saviour of Christmas', colors: ['#ffffff', '#bfe9ff', '#4f9fd1', '#2f6f9e'] },
+    { n: 2, limit: 65, medal: 'Gold', icon: '🥇', title: 'True Santa Claus',
+      line: 'a true Santa Claus and a true saviour of Christmas', colors: ['#fff3a8', '#ffd23f', '#c8891a', '#a8761a'] },
+    { n: 3, limit: 67, medal: 'Silver', icon: '🥈', title: 'Head Elf',
+      line: "Santa's Head Elf, the one who keeps Christmas running", colors: ['#ffffff', '#d5dbe4', '#8d97a6', '#6f7887'] },
+    { n: 4, limit: 69, medal: 'Bronze', icon: '🥉', title: 'Reindeer Whisperer',
+      line: 'a Reindeer Whisperer, and the reindeer trust you', colors: ['#ffd9b0', '#d9884a', '#8a4d1f', '#7a4219'] },
+    { n: 5, limit: 71, medal: 'Candy Cane', icon: '🍬', title: 'Sleigh Apprentice',
+      line: 'a Sleigh Apprentice, with real Santa potential', colors: ['#ffc2ca', '#e3263b', '#8c0a1f', '#6b0a17'] },
+  ];
+  const fmtLimit = (sec) => fmtTime(sec).replace(/\.0$/, '');
+  const shownTime = (t) => Math.round(t * 10) / 10;
+  const tierFor = (t) => TIERS.find((x) => shownTime(t) <= x.limit) || null;
+  function fillTierList(el, reached) {
+    el.textContent = '';
+    for (const x of TIERS) {
+      const li = document.createElement('li');
+      if (reached) li.classList.add(reached.n === x.n ? 'reached' : 'dim');
+      const m = document.createElement('span'); m.className = 't-medal'; m.textContent = x.icon;
+      const nm = document.createElement('span'); nm.className = 't-name';
+      const b = document.createElement('b'); b.textContent = 'Tier ' + x.n + ' · ' + x.title;
+      const sm = document.createElement('small'); sm.textContent = x.medal + ' medal';
+      nm.append(b, sm);
+      const tm = document.createElement('span'); tm.className = 't-time';
+      tm.textContent = '≤ ' + fmtLimit(x.limit);
+      li.append(m, nm, tm);
+      el.append(li);
+    }
+  }
+  function paintMedal(t) {
+    const ids = ['medal-s0', 'medal-s1', 'medal-s2'];
+    ids.forEach((id, i) => { const e = $(id); if (e) e.setAttribute('stop-color', t.colors[i]); });
+    const rim = $('medal-rim'); if (rim) rim.setAttribute('stroke', t.colors[3]);
+  }
+
+  const SHARE_URL = 'https://play.google.com/store/apps/details?id=santas.sleigh.rush.android';
+  let lastResult = null;
+  function shareWhatsApp() {
+    if (!lastResult) return;
+    const { time, tier } = lastResult;
+    const lines = [
+      "🎅 I saved Christmas in Santa's Sleigh Rush! 🛷",
+      '⏱ Time: ' + fmtTime(time),
+    ];
+    if (tier) lines.push(tier.icon + ' Tier ' + tier.n + ': ' + tier.title);
+    else lines.push('🏅 Next goal: Tier 5 (' + fmtLimit(TIERS[4].limit) + ')');
+    lines.push('Can you beat my time?', SHARE_URL);
+    const url = 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+    const C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform()) {
+      // inside the Android app: Capacitor hands external links to WhatsApp / the browser
+      window.location.href = url;
+    } else {
+      const w = window.open(url, '_blank');
+      if (w) { try { w.opener = null; } catch (e) { /* ignore */ } } else window.location.href = url;
+    }
+  }
+
   const playerName = () => (store.get('sleighrush.name') || '').trim();
   function showWin() {
     winShown = true;
     const name = playerName();
-    // judge by the time as shown (one decimal), so 1:06.0 counts
-    const hero = Math.round(raceTime * 10) / 10 <= HERO_TIME;
-    $('medal').classList.toggle('hidden', !hero);
-    $('win-emoji').classList.toggle('hidden', hero);
+    const tier = tierFor(raceTime);
+    lastResult = { time: raceTime, tier };
+    $('medal').classList.toggle('hidden', !tier);
+    $('win-emoji').classList.toggle('hidden', !!tier);
+    if (tier) paintMedal(tier);
     $('win-msg').textContent = name
       ? 'Well done, ' + name + '! Every present made it to the Christmas village.'
       : 'Every present made it to the Christmas village.';
+    const badge = $('win-tier');
+    badge.classList.toggle('hidden', !tier);
+    badge.textContent = tier ? tier.icon + ' Tier ' + tier.n + ': ' + tier.title : '';
     const heroEl = $('win-hero');
-    heroEl.classList.toggle('hidden', !hero);
+    heroEl.classList.remove('hidden');
     heroEl.textContent = '';
-    if (hero) {
-      heroEl.append((name ? name + ', you are' : 'You are') + ' a ');
-      const b1 = document.createElement('b'); b1.textContent = 'true Santa Claus'; heroEl.append(b1);
-      heroEl.append(' and a ');
-      const b2 = document.createElement('b'); b2.textContent = 'true saviour of Christmas'; heroEl.append(b2);
+    if (tier) {
+      heroEl.append((name ? name + ', you are ' : 'You are '));
+      const b1 = document.createElement('b'); b1.textContent = tier.line; heroEl.append(b1);
       heroEl.append('! 🎅');
+    } else {
+      heroEl.append('No award this time. Finish in ');
+      const b1 = document.createElement('b'); b1.textContent = fmtLimit(TIERS[4].limit) + ' or faster'; heroEl.append(b1);
+      heroEl.append(' to reach Tier 5.');
     }
+    fillTierList($('tier-list-win'), tier || { n: 0 });
     const prev = bestTime();
     const isBest = !prev || raceTime < prev;
     if (isBest) store.set('sleighrush.best', raceTime.toFixed(2));
     $('win-time').textContent = 'Time: ' + fmtTime(raceTime);
     $('win-best').textContent = isBest ? (prev ? '🏆 New best time!' : '🏆 First delivery!') : '🏆 Best time: ' + fmtTime(prev);
-    $('win-challenge').classList.toggle('hidden', hero);
     showScreen('win');
     btnPause.classList.add('hidden');
   }
@@ -1826,6 +1894,7 @@
   $('btn-start').addEventListener('click', startRun);
   $('btn-retry').addEventListener('click', startRun);
   $('btn-again').addEventListener('click', startRun);
+  $('btn-share').addEventListener('click', shareWhatsApp);
   $('btn-menu-1').addEventListener('click', toMenu);
   $('btn-menu-2').addEventListener('click', toMenu);
   $('btn-resume').addEventListener('click', resume);
@@ -2147,6 +2216,7 @@
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
   refreshBest();
+  fillTierList($('tier-list-menu'), null);
   $('player-name').value = playerName();
   showScreen('menu');
   if (AUTOPILOT && params.has('autostart')) startRun();
@@ -2157,7 +2227,7 @@
     get state() { return state; }, get raceTime() { return raceTime; }, get playerX() { return playerX; },
     get speed() { return speed; }, get maxAbsX() { return maxAbsX; }, get maxSpeed() { return maxSpeed; },
     get progress() { return (pz - startZ) / (finishZ - startZ); },
-    get seg() { return Math.floor(pz / SEG_LEN); }, get events() { return events; }, get ambush() { return ambush; }, boost: () => tryBoost(),
+    get seg() { return Math.floor(pz / SEG_LEN); }, get events() { return events; }, get ambush() { return ambush; }, boost: () => tryBoost(), previewWin: (t) => { raceTime = t; state = 'win'; showWin(); },
     slipZones: () => { const z = []; let cur = null; for (const sg of segments) { const sl = (sg.p2.world.y - sg.p1.world.y) / SEG_LEN; const on = sl < SLIP_SLOPE && Math.abs(sg.curve) > SLIP_CURVE; if (on && !cur) { cur = [sg.index, sg.index]; z.push(cur); } else if (on) cur[1] = sg.index; else cur = null; } return z; }, get boostT() { return boostT; }, get slipping() { return slipping; }, get cause() { return crashCause; },
     segments: () => segments.length, finishIndex: () => finishIndex,
   };

@@ -12,7 +12,7 @@ Steer Santa's sleigh, pulled by his reindeer (with Rudolph in the lead), down an
 - Tap **TURBO** (or ↑ / W / Space on a keyboard) at any time for 5 seconds of extra speed. Tapping again restarts the 5 seconds. If the turbo is still on in a steep downhill curve, the runners lose their grip and the sleigh flies off the road.
 - Red ⟫ signs warn about sharp curves.
 - Beware: just before the village a bear may charge out of the forest and shove the sleigh off the road. It always happens the first time you get that far, and on about half of the runs after that.
-- A run takes about 1 minute 20 seconds (less with the turbo). Finish in 66 seconds or less to earn the Christmas medal and be named a true Santa Claus. Your best time is saved on the device.
+- A run takes about 1 minute 20 seconds (less with the turbo). Fast runs earn one of five award tiers, each with its own medal and title: Tier 5 Sleigh Apprentice (1:11), Tier 4 Reindeer Whisperer (1:09), Tier 3 Head Elf (1:07), Tier 2 True Santa Claus (1:05) and Tier 1 Legendary Santa Claus (1:03 and under). Results can be shared on WhatsApp. Your best time is saved on the device.
 
 ## Features
 

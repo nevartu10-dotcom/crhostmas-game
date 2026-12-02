@@ -56,7 +56,10 @@
         <li>It's ice: the sleigh keeps sliding, so steer early</li>
         <li><b>TURBO</b> gives 5 seconds of extra speed, but in a steep downhill curve the sleigh flies off the road!</li>
       </ul>
-      <p class="challenge">⭐ The best Santas finish the race in under <b>66 seconds</b>!</p>
+      <div class="tiers">
+        <p class="tiers-title">🏅 Beat the clock to earn an award</p>
+        <ol id="tier-list-menu" class="tier-list"></ol>
+      </div>
       <button id="btn-start" class="big">Start the ride</button>
       <p id="best-menu" class="best"></p>
     </div>
@@ -81,14 +84,14 @@
         <svg viewBox="0 0 120 150" width="110" height="138">
           <defs>
             <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#c8891a"/>
+              <stop id="medal-s0" offset="0" stop-color="#fff3a8"/><stop id="medal-s1" offset=".45" stop-color="#ffd23f"/><stop id="medal-s2" offset="1" stop-color="#c8891a"/>
             </linearGradient>
           </defs>
           <path d="M28 0h26l14 52H42z" fill="#d6102b"/>
           <path d="M38 0h6l14 52h-6z" fill="#fff"/>
           <path d="M66 0h26L78 52H52z" fill="#1f8a4c"/>
           <path d="M76 0h6L68 52h-6z" fill="#fff"/>
-          <circle cx="60" cy="96" r="44" fill="url(#gold)" stroke="#a8761a" stroke-width="4"/>
+          <circle id="medal-rim" cx="60" cy="96" r="44" fill="url(#gold)" stroke="#a8761a" stroke-width="4"/>
           <circle cx="60" cy="96" r="35" fill="none" stroke="#fff8d0" stroke-width="2" stroke-dasharray="4 5"/>
           <path d="M60 68l16 24h-8l12 16H48l12-16h-8z" fill="#1f8a4c"/>
           <rect x="56" y="108" width="8" height="8" fill="#6b3b1b"/>
@@ -99,9 +102,11 @@
       <h2>Christmas is saved!</h2>
       <p id="win-msg">Every present made it to the Christmas village.</p>
       <p id="win-time" class="verdict gold"></p>
+      <p id="win-tier" class="tier-badge hidden"></p>
       <p id="win-hero" class="hero hidden"></p>
       <p id="win-best" class="best"></p>
-      <p id="win-challenge" class="best">⭐ The best Santas finish in under 66 seconds.</p>
+      <ol id="tier-list-win" class="tier-list"></ol>
+      <button id="btn-share" class="share-btn" type="button"><span aria-hidden="true">💬</span> Share on WhatsApp</button>
       <button id="btn-again" class="big">Ride again</button>
       <button id="btn-menu-2" class="link">Back to menu</button>
     </div>

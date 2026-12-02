@@ -178,8 +178,6 @@ p { font-size: 16px; line-height: 1.4; color: #ffeef0; }
   -webkit-user-select: text; user-select: text;
 }
 #player-name:focus { box-shadow: 0 0 0 4px rgba(255, 210, 63, .45); }
-.challenge { margin-top: 10px; font-size: 15px; color: #ffe9a8; }
-.challenge b { color: #ffd23f; }
 .medal { display: flex; justify-content: center; margin: -4px 0 2px; }
 .medal svg { filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: medalIn .8s cubic-bezier(.2,1.6,.4,1) both, medalSwing 2.4s ease-in-out .8s infinite; transform-origin: 50% 0; }
 @keyframes medalIn { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
@@ -252,4 +250,58 @@ button.link {
     transform: none;
   }
   #btn-boost:active { transform: translateY(3px); }
+}
+
+/* ---------- Award tiers ---------- */
+.screen > .card { margin: auto; }
+.screen { align-items: flex-start; }
+.tiers { margin: 12px auto 0; max-width: 340px; }
+.tiers-title { font-weight: 800; font-size: 15px; color: #ffe9a8; margin-bottom: 6px; }
+.tier-list { list-style: none; margin: 10px auto 0; padding: 0; max-width: 340px; text-align: left; }
+.tier-list li {
+  display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px;
+  padding: 5px 10px; margin: 3px 0; border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18); font-size: 13.5px; color: #fff6e0;
+}
+.tier-list .t-medal { font-size: 18px; line-height: 1; text-align: center; }
+.tier-list .t-name b { display: block; font-size: 13.5px; }
+.tier-list .t-name small { font-size: 11.5px; color: #ffd8a8; }
+.tier-list .t-time { font-weight: 900; font-variant-numeric: tabular-nums; color: #ffd23f; white-space: nowrap; }
+.tier-list li.reached { background: rgba(255, 210, 63, 0.28); outline: 2px solid #ffd23f; }
+.tier-list li.reached .t-name small::after { content: " · you reached this!"; color: #fff; font-weight: 800; }
+.tier-list li.dim { opacity: 0.55; }
+.tier-badge {
+  display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 999px;
+  background: #ffd23f; color: #6b0a17; font-weight: 900; font-size: 15px;
+}
+.share-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 16px; padding: 11px 22px; border: none; border-radius: 999px;
+  background: #25d366; color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 3px 0 #128c4a, 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.share-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #128c4a; }
+#win .big { display: block; margin-left: auto; margin-right: auto; }
+
+/* compact tier rows so the start / ride-again buttons stay on screen */
+.tier-list li { padding: 3px 10px; margin: 2px 0; gap: 6px; grid-template-columns: 22px 1fr auto; }
+.tier-list .t-medal { font-size: 15px; }
+.tier-list .t-name b { display: inline; font-size: 13px; }
+.tier-list .t-name small { display: none; }
+.tier-list li.reached .t-name small { display: block; }
+.tier-list li.reached .t-name small::after { content: " · you reached this!"; }
+.tiers { margin-top: 8px; }
+.tiers-title { margin-bottom: 2px; }
+#menu .lead { margin-bottom: 8px; }
+#menu .how li { padding: 3px 0 3px 26px; font-size: 13.5px; }
+#menu h1 { margin: 4px 0 10px; }
+#menu button.big, #win button.big { margin-top: 12px; }
+#win .medal svg { width: 84px; height: 105px; }
+#win h2 { margin: 2px 0 6px; }
+#win .hero { font-size: 16px; padding: 8px 10px; margin-top: 8px; }
+#win .tier-list { margin-top: 8px; }
+.share-btn { margin-top: 12px; padding: 9px 20px; font-size: 15px; }
+@media (max-height: 760px) {
+  #menu .lead { display: none; }
+  .card { padding: 20px 18px 16px; }
 }
